@@ -1,0 +1,14 @@
+# Empire Wars - easy scenario (good for testing)
+# A barracks is already built and two swordsmen guard the village.
+TURN 0
+MAX_TURNS 40
+FOOD 300
+WOOD 200
+GOLD 150
+ENEMY_HP 200
+BUILDING BARRACKS
+UNIT 10 VILLAGER
+UNIT 4 VILLAGER
+UNIT 15 VILLAGER
+UNIT 2 SWORDSMAN
+UNIT 7 SWORDSMAN

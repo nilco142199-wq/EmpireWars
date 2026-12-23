@@ -1,0 +1,11 @@
+# Empire Wars - standard scenario
+# Three villagers, no buildings. Destroy the enemy Town Center within 30 turns.
+TURN 0
+MAX_TURNS 30
+FOOD 150
+WOOD 150
+GOLD 100
+ENEMY_HP 250
+UNIT 5 VILLAGER
+UNIT 2 VILLAGER
+UNIT 8 VILLAGER
