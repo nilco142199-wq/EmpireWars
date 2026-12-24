@@ -145,9 +145,24 @@ public class Game {
      * @return היחידה שגויסה
      */
     public Unit recruit(String type) throws GameException {
-        // TODO: use Unit.create(...) and the cost getters of the unit
-        // TODO: write the log line, then call endTurn()
-        throw new UnsupportedOperationException("TODO");
+        requireNotOver();
+        Unit unit = Unit.create(type, units.maxId() + 1);
+        if (unit == null) {
+            throw new GameException("Unknown unit type: " + type);
+        }
+        if (unit instanceof Attacker && !hasBarracks) {
+            throw new GameException("Barracks required");
+        }
+        if (food < unit.getFoodCost() || wood < unit.getWoodCost() || gold < unit.getGoldCost()) {
+            throw new GameException("Not enough resources");
+        }
+        food -= unit.getFoodCost();
+        wood -= unit.getWoodCost();
+        gold -= unit.getGoldCost();
+        units.insert(unit);
+        log.add("Turn " + (turn + 1) + ": recruited " + unit);
+        endTurn();
+        return unit;
     }
 
     /**
@@ -157,8 +172,34 @@ public class Game {
      * @return הנזק שנגרם
      */
     public int attack() throws GameException {
-        // TODO: see the rules in the assignment, then call endTurn()
-        throw new UnsupportedOperationException("TODO");
+        requireNotOver();
+        if (countAttackers() == 0) {
+            throw new GameException("No soldiers to attack with");
+        }
+        int damage = 0;
+        for (Unit u : units.inOrder()) {
+            if (u instanceof Attacker) {
+                damage += ((Attacker) u).getAttackPower();
+                if (hasBlacksmith) {
+                    damage += BLACKSMITH_BONUS;
+                }
+            }
+        }
+        enemyHp = Math.max(0, enemyHp - damage);
+        log.add("Turn " + (turn + 1) + ": attack dealt " + damage + " damage, enemy HP " + enemyHp);
+        if (isVictory()) {
+            log.add("Turn " + (turn + 1) + ": VICTORY! Enemy Town Center destroyed");
+        } else {
+            for (Unit u : units.inOrder()) {
+                if (u instanceof Attacker) {
+                    units.remove(u.getId());
+                    log.add("Turn " + (turn + 1) + ": Town Center killed " + u);
+                    break;
+                }
+            }
+        }
+        endTurn();
+        return damage;
     }
 
     /**
@@ -167,14 +208,28 @@ public class Game {
      *  - אחר כך, אם turn >= maxTurns – הפסד.
      */
     private void endTurn() {
-        // TODO: turn++, then raid / defeat according to the rules
-        throw new UnsupportedOperationException("TODO");
+        turn++;
+        if (isVictory()) {
+            return;
+        }
+        if (turn % RAID_INTERVAL == 0) {
+            raid();
+        }
+        if (isDefeat()) {
+            log.add("Turn " + turn + ": DEFEAT - out of turns");
+        }
     }
 
     /** פשיטה של האויב – ראו את הכללים במסמך המטלה. */
     private void raid() {
-        // TODO: count soldiers, then "repelled" / "found no units" / remove the unit with minId()
-        throw new UnsupportedOperationException("TODO");
+        if (countAttackers() >= DEFENDERS_NEEDED) {
+            log.add("Turn " + turn + ": raid repelled");
+        } else if (units.isEmpty()) {
+            log.add("Turn " + turn + ": raid found no units");
+        } else {
+            Unit killed = units.remove(units.minId());
+            log.add("Turn " + turn + ": raid killed " + killed);
+        }
     }
 
     private void requireNotOver() throws GameException {
