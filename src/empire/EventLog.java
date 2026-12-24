@@ -26,12 +26,21 @@ public class EventLog {
      * @throws IllegalArgumentException אם event הוא null
      */
     public void add(String event) {
-        // TODO: add at the end, using tail
-        throw new UnsupportedOperationException("TODO");
+        if (event == null) {
+            throw new IllegalArgumentException("event cannot be null");
+        }
+        Node newNode = new Node(event);
+        if (head == null) {
+            head = newNode;
+        } else {
+            tail.next = newNode;
+        }
+        tail = newNode;
+        size++;
     }
 
     public int size() {
-        throw new UnsupportedOperationException("TODO");
+        return size;
     }
 
     /**
@@ -39,7 +48,14 @@ public class EventLog {
      * @throws IndexOutOfBoundsException אם index אינו בין 0 ל-size()-1
      */
     public String get(int index) {
-        throw new UnsupportedOperationException("TODO");
+        if (index < 0 || index >= size) {
+            throw new IndexOutOfBoundsException("bad index: " + index);
+        }
+        Node current = head;
+        for (int i = 0; i < index; i++) {
+            current = current.next;
+        }
+        return current.text;
     }
 
     /**
@@ -47,6 +63,18 @@ public class EventLog {
      *         אם n גדול מ-size() – כל האירועים. אם n קטן או שווה ל-0 – רשימה ריקה.
      */
     public ArrayList<String> getLast(int n) {
-        throw new UnsupportedOperationException("TODO");
+        ArrayList<String> result = new ArrayList<>();
+        if (n <= 0) {
+            return result;
+        }
+        int skip = size - n;
+        Node current = head;
+        for (int i = 0; i < size; i++) {
+            if (i >= skip) {
+                result.add(current.text);
+            }
+            current = current.next;
+        }
+        return result;
     }
 }
